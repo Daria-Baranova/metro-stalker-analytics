@@ -75,7 +75,7 @@ def youtube_comments(api_key):
 if __name__ == "__main__":
     api_key = os.getenv("YOUTUBE_API_KEY", "").strip()
     if not api_key:
-        print("YOUTUBE_API_KEY немає в .env — пропускаю коментарі YouTube")
+        print("YOUTUBE_API_KEY is not set in .env, skipping YouTube comments")
     else:
         pipeline = dlt.pipeline(
             pipeline_name="youtube_comments",

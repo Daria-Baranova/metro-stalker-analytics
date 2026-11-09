@@ -16,20 +16,20 @@ DBT_DIR = ROOT / "dbt"
 
 load_dotenv(ROOT / ".env")
 HAS_YOUTUBE_KEY = bool(os.getenv("YOUTUBE_API_KEY", "").strip())
-YOUTUBE_STEPS = {"Коментарі YouTube", "VADER: настрій коментарів"}
+YOUTUBE_STEPS = {"YouTube comments", "VADER: comment sentiment"}
 YOUTUBE_EXCLUDE = [] if HAS_YOUTUBE_KEY else [
     "--exclude", "source:bronze.youtube_comments+", "source:bronze.comment_sentiment+",
 ]
 
 STEPS = [
-    ("Відгуки Steam", [sys.executable, "-m", "ingest.steam_reviews"], ROOT),
-    ("Ціни Steam і курс НБУ", [sys.executable, "-m", "ingest.steam_appdetails"], ROOT),
-    ("Коментарі YouTube", [sys.executable, "-m", "ingest.youtube_comments"], ROOT),
-    ("VADER: настрій коментарів", [sys.executable, "-m", "analysis.vader"], ROOT),
-    ("dbt: свіжість джерел", [DBT, "source", "freshness", "--target", "prod", *YOUTUBE_EXCLUDE], DBT_DIR),
+    ("Steam reviews", [sys.executable, "-m", "ingest.steam_reviews"], ROOT),
+    ("Steam prices and NBU rate", [sys.executable, "-m", "ingest.steam_appdetails"], ROOT),
+    ("YouTube comments", [sys.executable, "-m", "ingest.youtube_comments"], ROOT),
+    ("VADER: comment sentiment", [sys.executable, "-m", "analysis.vader"], ROOT),
+    ("dbt: source freshness", [DBT, "source", "freshness", "--target", "prod", *YOUTUBE_EXCLUDE], DBT_DIR),
     ("dbt: build prod", [DBT, "build", "--target", "prod", *YOUTUBE_EXCLUDE], DBT_DIR),
-    ("Експорт decision_table.csv", [sys.executable, "-m", "analysis.export_decision_table"], ROOT),
-    ("Superset: імпорт дашборду", [sys.executable, "superset/dashboard.py", "import"], ROOT),
+    ("Export decision_table.csv", [sys.executable, "-m", "analysis.export_decision_table"], ROOT),
+    ("Superset: import dashboard", [sys.executable, "superset/dashboard.py", "import"], ROOT),
 ]
 
 
@@ -45,17 +45,17 @@ def main():
     total_start = time.perf_counter()
     for name, command, cwd in STEPS:
         if name in YOUTUBE_STEPS and not HAS_YOUTUBE_KEY:
-            log(f"УВАГА: пропускаю «{name}» — немає YOUTUBE_API_KEY, вкладка 5 буде порожня")
+            log(f"WARNING: skipping '{name}': YOUTUBE_API_KEY is not set. Dashboard tab 5 will show an error, this is expected.")
             continue
-        log(f"Старт: {name}")
+        log(f"Start: {name}")
         start = time.perf_counter()
         result = subprocess.run(command, cwd=cwd)
         minutes = (time.perf_counter() - start) / 60
         if result.returncode != 0:
-            log(f"ПОМИЛКА: {name} після {minutes:.1f} хв — зупиняюсь")
+            log(f"ERROR: {name} failed after {minutes:.1f} min, stopping")
             sys.exit(result.returncode)
-        log(f"Готово: {name} — {minutes:.1f} хв")
-    log(f"Усе готово за {(time.perf_counter() - total_start) / 60:.1f} хв")
+        log(f"Done: {name} ({minutes:.1f} min)")
+    log(f"All done in {(time.perf_counter() - total_start) / 60:.1f} min")
 
 
 if __name__ == "__main__":

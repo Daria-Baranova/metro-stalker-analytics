@@ -71,7 +71,7 @@ def steam_appdetails():
             )
             payload = response.json()[str(appid)]
             if not payload["success"]:
-                raise ValueError(f"Steam не віддав дані: appid {appid}, країна {country}")
+                raise ValueError(f"Steam returned no data: appid {appid}, country {country}")
             yield to_row(appid, country, payload["data"], loaded_at)
 
 

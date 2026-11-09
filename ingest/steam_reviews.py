@@ -100,4 +100,4 @@ if __name__ == "__main__":
     )
     started = time.perf_counter()
     print(pipeline.run(steam_reviews_source()))
-    print(f"Тривалість: {(time.perf_counter() - started) / 60:.1f} хв")
+    print(f"Duration: {(time.perf_counter() - started) / 60:.1f} min")

@@ -22,7 +22,7 @@ def main():
         writer = csv.writer(file)
         writer.writerow(header)
         writer.writerows(rows)
-    print(f"Записано {len(rows)} рядків у {OUTPUT}")
+    print(f"Wrote {len(rows)} rows to {OUTPUT}")
 
 
 if __name__ == "__main__":
