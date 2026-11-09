@@ -6,24 +6,24 @@ Metro 2039 is coming, and the ad budget is limited. This project checks one hypo
 
 ## Answer
 
-**Base budget in all 7 language segments.** English is Steam's whole world, so it is the global test: English-speaking S.T.A.L.K.E.R. 2 players played Metro only **1.19×** more often than Far Cry 5 players, below the **1.5×** threshold. The hypothesis was not confirmed.
+**Base budget in all 7 language segments.** English reviews come from players all over the world, so English is the global test: English-speaking S.T.A.L.K.E.R. 2 players reviewed Metro only **1.19×** more often than Far Cry 5 players (5.8% vs 4.9%). Even the upper end of the 95% CI, 1.30, is below the **1.5×** threshold. The hypothesis was not confirmed.
 
 📄 Full report: [report/report.md](report/report.md) · 📊 Decision table: [results/decision_table.csv](results/decision_table.csv)
 
-| Segment | Decision | Action | Played Metro, × vs Far Cry 5 players |
+| Segment | Decision | Action | Reviewed Metro, × vs Far Cry 5 players (95% CI) |
 | --- | --- | --- | --- |
-| english | No | Base budget | 1.19 |
-| ukrainian | No | Base budget | 0.34 |
-| spanish | Low data | As EU-5: Base budget | 1.69 |
-| french | Low data | As EU-5: Base budget | 1.47 |
-| polish | Low data | As EU-5: Base budget | 1.20 |
-| italian | Low data | As EU-5: Base budget | 1.02 |
-| german | Low data | As EU-5: Base budget | 0.96 |
-| *EU-5 combined* | *No* | *Base budget* | *1.21* |
+| english | No | Base budget | 1.19 (1.08–1.30) |
+| ukrainian | No | Base budget | 0.34 (0.28–0.41) |
+| spanish | Low data | As EU-5: Base budget | 1.69 (1.29–2.23) |
+| french | Low data | As EU-5: Base budget | 1.47 (0.89–2.45) |
+| polish | Low data | As EU-5: Base budget | 1.20 (0.87–1.66) |
+| italian | Low data | As EU-5: Base budget | 1.02 (0.41–2.54) |
+| german | Low data | As EU-5: Base budget | 0.96 (0.66–1.38) |
+| *EU-5 combined* | *No* | *Base budget* | *1.21 (1.03–1.44)* |
 
 ## Dashboard
 
-Apache Superset, 6 tabs, one question per tab: where to invest more · did they play Metro more often · did they like Metro · can we trust the numbers · trailer reactions · what to say in ads.
+Apache Superset, 6 tabs, one question per tab: where to invest more · did they review Metro more often · did they like Metro · can we trust the numbers · trailer reactions · what to say in ads.
 
 ![Dashboard, tab 1](report/img/tab1_decision.png)
 
@@ -33,11 +33,12 @@ Apache Superset, 6 tabs, one question per tab: where to invest more · did they 
 
 For each segment, we ask **two questions**:
 
-1. **Did they play Metro more often?** (the main question)
-   We compare S.T.A.L.K.E.R. 2 players with "ordinary" shooter players: Far Cry 5 players. In each group, we count the share of people who also reviewed Metro.
+1. **Did they review Metro more often?** (the main question)
+   We compare S.T.A.L.K.E.R. 2 players with "ordinary" shooter players: Far Cry 5 players. In each group, we count the share of people who also reviewed a Metro game (Exodus, 2033 Redux or Last Light Redux).
    ✅ The answer is yes if this share is **at least 1.5 times higher** among S.T.A.L.K.E.R. 2 players and the difference is **not random** (a statistical test checks this).
+   A review stands in for playing: not every player writes one, and we assume that both groups review equally often.
 2. **Did they like Metro?** (a safety check)
-   We compare the share of positive Metro Exodus reviews: S.T.A.L.K.E.R. 2 players vs people who played only Metro.
+   We compare the share of positive Metro Exodus reviews: S.T.A.L.K.E.R. 2 players vs Metro-only players (who reviewed Exodus but not S.T.A.L.K.E.R. 2).
    ✅ The answer is yes if the share among S.T.A.L.K.E.R. 2 players is **no more than 5 percentage points lower**.
 
 **What this means for the budget:**
@@ -45,13 +46,13 @@ For each segment, we ask **two questions**:
 | Label | When | Budget |
 | --- | --- | --- |
 | **Yes** | both answers are yes | increase |
-| **Test** | played Metro more often, but liked it noticeably less (by more than 5 pp) | test the increase with an A/B test first |
-| **No** | did not play Metro more often | base |
+| **Test** | reviewed Metro more often, but liked it noticeably less (by more than 5 pp) | test the increase with an A/B test first |
+| **No** | did not review Metro more often | base |
 | **Low data** | too few people to decide (under 100 in a group) | takes the EU-5 decision |
 
 **Fair play:** the rule was committed to Git **before** I saw any results: [docs/decision_rule.md](docs/decision_rule.md), Oct 20, 2026, commit `f246ce6`. So the thresholds were not tuned to the data. The file is in Ukrainian; its labels map as Так = Yes, Тестово = Test, Ні = No, Мало даних = Low data.
 
-*For analysts:* two-proportion z-test with `|z| ≥ 2.69` (Bonferroni correction for 7 segments), 95% confidence intervals. Low data also applies when a group has fewer than 10 cases of an outcome. All numbers are on dashboard tab 4.
+*For analysts:* two-proportion z-test with `|z| ≥ 2.69` (Bonferroni correction for 7 segments), 95% confidence intervals (Wald; Katz log interval for the lift). Low data also applies when a group has fewer than 10 cases of an outcome. Criterion B uses the difference itself, without a significance test. All numbers are on dashboard tab 4.
 
 ## Architecture
 
@@ -79,12 +80,15 @@ flowchart LR
 
 - **Git**, to download the repository.
 - **Docker Desktop**, installed and running. It runs PostgreSQL and Superset.
-- **Python 3.12**.
+- **Python 3.12.** If you have several Python versions, the commands below choose 3.12 explicitly.
+- **About 10 GB of free disk space** for Docker Desktop and the images (the Superset image alone is about 2 GB).
 - **Internet access.** The data is not stored in Git: `run_all.py` downloads it from public APIs during the run (Steam reviews and prices, NBU exchange rate, YouTube comments).
 - **Free ports 5433** (PostgreSQL) **and 8089** (Superset).
 - **Optional: a YouTube Data API key.** It is needed only for dashboard tab 5 (trailer reactions). Without it, everything else works, including the decision.
 
-Tested on Windows 11. **TODO after the clean-run test:** how long the first run takes.
+**Time:** the first run without a YouTube key takes about 6 minutes: about 1 minute to build the Superset image and about 5 minutes for the pipeline.
+
+Tested on Windows 11. The macOS and Linux commands are given but not tested.
 
 ### Steps
 
@@ -93,35 +97,61 @@ Tested on Windows 11. **TODO after the clean-run test:** how long the first run 
    git clone https://github.com/Daria-Baranova/metro-stalker-analytics.git
    cd metro-stalker-analytics
    ```
-2. Copy `.env.example` to `.env` and fill in the values:
+2. Copy `.env.example` to `.env` and fill in the values. **Use only letters and digits:** `$` breaks Docker Compose, and `'` breaks the SQL that uses `HASH_SALT`. This command prints a safe random string:
+   ```bash
+   python -c "import secrets; print(secrets.token_hex(32))"
+   ```
    - `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`: any values;
    - `SUPERSET_SECRET_KEY`: a long random string;
    - `SUPERSET_ADMIN_PASSWORD`: make up a password; you will use it to log in to the dashboard;
-   - `HASH_SALT`: a random string (Steam IDs are stored only as hashes);
+   - `HASH_SALT`: a random string. dbt uses it to hash Steam IDs: from the silver layer on, the models and the dashboard see only hashes. The raw `bronze` tables in your local database keep the original IDs;
    - `YOUTUBE_API_KEY`: optional, see [How to get a YouTube key](#how-to-get-a-youtube-key). Leave it empty to skip YouTube.
-3. Start the database and Superset:
+3. Start the database and Superset. The first time, Docker downloads and builds the images:
    ```bash
    docker compose up -d
    ```
-4. Install the Python packages in a virtual environment:
+4. Create a virtual environment with Python 3.12 and install the packages. You do not need to activate it: the commands call its Python directly.
+
+   Windows:
    ```bash
-   python -m venv .venv
+   py -3.12 -m venv .venv
+   .venv\Scripts\python -m pip install -r requirements.txt
    ```
-   Activate it: `.venv\Scripts\activate` on Windows, `source .venv/bin/activate` on macOS or Linux. Then:
+   macOS or Linux:
    ```bash
-   pip install -r requirements.txt
+   python3.12 -m venv .venv
+   .venv/bin/python -m pip install -r requirements.txt
    ```
-5. Run the whole pipeline:
+5. Run the whole pipeline.
+
+   Windows:
    ```bash
-   python run_all.py
+   .venv\Scripts\python run_all.py
+   ```
+   macOS or Linux:
+   ```bash
+   .venv/bin/python run_all.py
    ```
 6. Open the dashboard. It runs **on your own computer**: open http://localhost:8089 in a browser and log in.
    - Username: `admin`
    - Password: the one you wrote in `.env` on the `SUPERSET_ADMIN_PASSWORD` line.
 
-**Without a YouTube key,** `run_all.py` prints a warning and skips the YouTube and VADER steps, and dbt skips the 4 comment models and their tests. The decision and dashboard tabs 1–4 and 6 work as usual. The two charts on tab 5 show an error because their tables do not exist.
+### What to expect
 
-**Reference result:** compare your run with [results/decision_table.csv](results/decision_table.csv). Small differences are possible: Steam deletes and edits reviews.
+- **dbt warnings (WARN) are normal; errors are not.** Steam may return a few reviews in a language outside the 7 segments (for example `latam`): a test flags them, and the analysis does not use them. With a YouTube key, a warning also appears if YouTube has deleted some of the hand-labeled comments.
+- **Without a YouTube key,** `run_all.py` prints `WARNING: skipping ...` and skips the YouTube and VADER steps, and dbt skips the 4 comment models and their tests. The decision and dashboard tabs 1–4 and 6 work as usual. The two charts on tab 5 show "relation does not exist"; a note on the tab says this is expected.
+- **Reference result:** compare your run with [results/decision_table.csv](results/decision_table.csv). Small differences in the numbers are possible: Steam deletes and edits reviews. In the clean-run test, all labels and actions stayed the same.
+
+### Start over
+
+To rerun from an empty database:
+
+1. Delete this project's database and Superset settings:
+   ```bash
+   docker compose down -v
+   ```
+2. Delete these dlt state folders in `.dlt\pipelines` in your user folder (for example, `C:\Users\<you>\.dlt\pipelines`): `steam_reviews`, `steam_appdetails`, `youtube_comments`, `comment_sentiment`. Otherwise dlt remembers which reviews it has already loaded and skips them. If you have other dlt projects, do not delete the whole folder.
+3. Repeat steps 3 and 5.
 
 ### How to get a YouTube key
 
@@ -153,10 +183,13 @@ One run uses about 100 of the 10,000 free daily quota units (about 9,300 comment
 ## Limitations
 
 - **Steam only:** the conclusion applies to Steam players.
-- **Only some players write reviews:** the decision relies on comparison with a control game, not on absolute numbers.
-- **Language ≠ country:** a segment is the review language.
+- **A review stands in for playing:** we count reviews, not players, and assume that S.T.A.L.K.E.R. 2 and Far Cry 5 players review equally often.
+- **One control game:** Far Cry 5 came out in 2018, so its 2024–2026 reviewers are mostly late or sale buyers. A second control game would test this.
+- **Language ≠ country:** a segment is the review language. Using English as the global test is an assumption.
 - **Snapshot as of Oct 19, 2026:** a rerun may differ slightly.
 - **Trailer sentiment is unreliable:** VADER was right on only 48% of 140 hand-labeled comments.
+
+Next steps (robustness checks) are in the [report, section 8](report/report.md#8-next-steps-robustness-checks).
 
 ## Steam prices
 
