@@ -30,7 +30,7 @@ position:
     meta:
       chartId: 4
       height: 87
-      sliceName: Share of reviewers who also reviewed Metro Exodus
+      sliceName: Share of reviewers who also reviewed a Metro game
       uuid: 40df540d-becc-4941-9807-fe28246a6032
       width: 12
     parents:
@@ -129,8 +129,8 @@ position:
     meta:
       chartId: 2
       height: 59
-      sliceName: "How many times more often S.T.A.L.K.E.R. 2 players played Metro\
-        \ vs Far Cry 5 (threshold 1.5\xD7)"
+      sliceName: "How many times more often S.T.A.L.K.E.R. 2 players reviewed Metro\
+        \ vs Far Cry 5 players (threshold 1.5\xD7)"
       uuid: 52cca3d8-e259-4322-884d-93f998a31d61
       width: 12
     parents:
@@ -211,7 +211,7 @@ position:
         \ takes the EU-5 decision. The effect should also hold for light (2\u2013\
         5 reviews), medium (6\u201320) and heavy (21+) reviewers, not only in one\
         \ group."
-      height: 8
+      height: 9
       width: 12
     parents:
     - ROOT_ID
@@ -237,10 +237,12 @@ position:
     children: []
     id: MARKDOWN-Y2pX9UlsWAnDDkbM2P4XZ
     meta:
-      code: "- Share of each game's reviewers who **also reviewed Metro Exodus**\r\
-        \n- **Blue longer than grey** \u2192 S.T.A.L.K.E.R. 2 players play Metro more\
-        \ often"
-      height: 10
+      code: "- Share of each game's reviewers who **also reviewed a Metro game** (Exodus,\
+        \ 2033 Redux or Last Light Redux)\r\n- **Blue longer than grey** \u2192 S.T.A.L.K.E.R.\
+        \ 2 players review Metro more often\r\n- A review stands in for playing: not\
+        \ every player writes one, and we assume S.T.A.L.K.E.R. 2 and Far Cry 5 players\
+        \ review equally often"
+      height: 16
       width: 12
     parents:
     - ROOT_ID
@@ -255,8 +257,10 @@ position:
     meta:
       code: "**Extra \xB7 not part of the decision**\r\n- Mood of YouTube comments\
         \ under the trailers, scored by VADER\r\n- \u26A0\uFE0F VADER was right only\
-        \ **48%** of the time (target 70%) \u2192 differences **can't be trusted**"
-      height: 10
+        \ **48%** of the time (target 70%) \u2192 differences **can't be trusted**\r\
+        \n- \u2139\uFE0F No YouTube key? Then the charts below show \"relation does\
+        \ not exist\". This is expected, see the README."
+      height: 19
       width: 12
     parents:
     - ROOT_ID
@@ -273,7 +277,7 @@ position:
         \ 2 minus Metro-only players, in percentage points.** Criterion B passes if\
         \ the difference is \u2265 \u22125 pp. Italian and French have very few common\
         \ players (14 and 48), so their bars are unreliable."
-      height: 13
+      height: 10
       width: 12
     parents:
     - ROOT_ID
@@ -286,16 +290,15 @@ position:
     children: []
     id: MARKDOWN-glcuP5y-crlfWPSznYduQ
     meta:
-      code: "**Extra \xB7 not part of the decision** Share of English Metro Exodus\
-        \ reviews by S.T.A.L.K.E.R. 2 players that mention each topic (1,388 positive,\
-        \ 233 negative reviews). **Atmosphere** is the only topic praised clearly\
-        \ more often than criticized, so ads built around it are expected to get a\
-        \ stronger response. **Story, gameplay and graphics** matter to players, but\
-        \ appear about as often in negative reviews as in positive ones. **Bugs**\
-        \ drive negative reviews, which is not surprising: ad spending pays off only\
-        \ with a technically stable launch. A mention is not a rating, and this is\
-        \ Exodus, not 2039."
-      height: 13
+      code: "**Extra \xB7 not part of the decision**\r\n\r\nShare of English Metro\
+        \ Exodus reviews by S.T.A.L.K.E.R. 2 players that mention each topic (1,388\
+        \ positive, 233 negative reviews). **Atmosphere** is praised more often than\
+        \ criticized (9.0% vs 3.4%), but the negative side rests on only 8 reviews\
+        \ and Metro-only players are not compared, so this is a hint, not proof. **Story,\
+        \ gameplay and graphics** appear about as often in negative reviews as in\
+        \ positive ones. **Bugs** are mentioned 3\xD7 more often in negative reviews.\
+        \ A mention is not a rating, and this is Exodus, not 2039."
+      height: 16
       width: 12
     parents:
     - ROOT_ID
@@ -308,12 +311,12 @@ position:
     children: []
     id: MARKDOWN-j8QXZ-Jrlqe-5ASjIX4zN
     meta:
-      code: "- **A:** played Metro **1.5\xD7+** more often than Far Cry 5 players\
+      code: "- **A:** reviewed Metro **1.5\xD7+** more often than Far Cry 5 players\
         \ \xB7 **B:** liked it no worse (\u2265 \u22125 pp)\r\n- **Yes** = A + B \xB7\
         \ **Test** = A only \xB7 **No** = no A \xB7 **Low data** = under 100 players\
         \ \u2192 takes the **EU-5** decision\r\n- **EU-5** = German, French, Spanish,\
         \ Italian, Polish"
-      height: 13
+      height: 16
       width: 12
     parents:
     - ROOT_ID
@@ -600,7 +603,7 @@ position:
     meta:
       defaultText: Tab title
       placeholder: Tab title
-      text: Did they play Metro more often?
+      text: Did they review Metro more often?
     parents:
     - ROOT_ID
     - GRID_ID

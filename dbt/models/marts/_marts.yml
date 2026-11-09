@@ -4,7 +4,7 @@ models:
   - name: int_overlap_counts
     description: >
       Кількості для питання 1. Grain — сегмент × група активності.
-      n_s / x_s — гравці S.T.A.L.K.E.R. 2 без Far Cry 5 / з них грали в Metro.
+      n_s / x_s — гравці S.T.A.L.K.E.R. 2 без Far Cry 5 / з них писали відгук на Metro.
       n_f / x_f — те саме для Far Cry 5 без S.T.A.L.K.E.R. 2.
     data_tests:
       - unique:
@@ -13,7 +13,7 @@ models:
 
   - name: mart_overlap
     description: >
-      Питання 1: чи гравці S.T.A.L.K.E.R. 2 частіше грали в Metro, ніж гравці Far Cry 5.
+      Питання 1: чи гравці S.T.A.L.K.E.R. 2 частіше писали відгук на Metro, ніж гравці Far Cry 5.
       Частки, 95% CI, lift з CI, z-тест, p-value. Grain — сегмент × група активності.
     data_tests:
       - unique:
@@ -45,7 +45,7 @@ models:
         description: Різниця задоволеності, п.п. ≥ −5 = «сподобалась не гірше» (умова B).
   
   - name: int_audience
-    description: M8 — гравці S.T.A.L.K.E.R. 2 (S⁺), які ще не грали в Metro. Grain — сегмент.
+    description: M8 — гравці S.T.A.L.K.E.R. 2 (S⁺), які ще не писали відгук на Metro. Grain — сегмент.
     columns:
       - name: segment
         data_tests: [unique, not_null]
@@ -91,7 +91,7 @@ models:
       - name: delta_pp_ci_high
         data_type: numeric(10, 2)
       - name: audience_not_played
-        description: M8 — скільки гравців S.T.A.L.K.E.R. 2 ще не грали в Metro.
+        description: M8 — скільки гравців S.T.A.L.K.E.R. 2 ще не писали відгук на Metro.
         data_type: bigint
       - name: n_s
         data_type: bigint
