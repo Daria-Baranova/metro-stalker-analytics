@@ -26,11 +26,14 @@ vars:
 
 models:
   metro_stalker:
-    silver:
-      +schema: silver
+    staging:
+      +schema: staging
       +materialized: view
-    gold:
-      +schema: gold
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    core:
+      +schema: core
       +materialized: table
     marts:
       +schema: marts
