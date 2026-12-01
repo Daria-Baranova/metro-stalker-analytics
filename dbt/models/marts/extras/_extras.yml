@@ -13,3 +13,27 @@ models:
       - name: price_final_usd
         description: Ціна зі знижкою в доларах США.
         data_tests: [not_null]
+
+  - name: mart_trailers
+    description: >
+      Питання 4 (на рішення не впливає): настрій коментарів до трейлерів за VADER.
+      positive_share = позитивні / (позитивні + негативні) з 95% CI. Grain — трейлер.
+    columns:
+      - name: video_id
+        data_tests: [unique, not_null]
+
+  - name: mart_vader_check
+    description: >
+      D3: точність VADER — збіги з ручною розміткою англійських коментарів (seed vader_labels).
+      Ціль ≥ 70%. Один рядок.
+    columns:
+      - name: accuracy
+        data_tests: [not_null]
+
+  - name: mart_topics
+    description: >
+      Питання 3 (D1, на рішення не впливає): частка англійських відгуків спільних гравців на Exodus,
+      що згадують тему, окремо серед позитивних і негативних, з 95% CI. Grain — тема.
+    columns:
+      - name: topic
+        data_tests: [unique, not_null]

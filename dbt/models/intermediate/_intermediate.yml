@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: int_overlap_counts
+    description: >
+      Кількості для питання 1. Grain — сегмент × група активності.
+      n_s / x_s — гравці S.T.A.L.K.E.R. 2 без Far Cry 5 / з них писали відгук на Metro.
+      n_f / x_f — те саме для Far Cry 5 без S.T.A.L.K.E.R. 2.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "segment || '-' || activity_group"
+
+  - name: int_satisfaction_counts
+    description: >
+      Кількості для питання 2 (лише Metro Exodus). Grain — сегмент.
+      n_c / x_c — спільні гравці (S⁺ ∩ Exodus) / з них позитивні відгуки на Exodus.
+      n_o / x_o — «лише Metro» / з них позитивні.
+    columns:
+      - name: segment
+        data_tests: [unique, not_null]
+
+  - name: int_audience
+    description: M8 — гравці S.T.A.L.K.E.R. 2 (S⁺), які ще не писали відгук на Metro. Grain — сегмент.
+    columns:
+      - name: segment
+        data_tests: [unique, not_null]

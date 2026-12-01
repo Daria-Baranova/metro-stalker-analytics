@@ -10,7 +10,7 @@ SHEET = ROOT / "labeling" / "vader_sample.csv"
 SEED = ROOT / "dbt" / "seeds" / "vader_labels.csv"
 TARGET = 100
 LABELS = {"+": "positive", "-": "negative", "0": "neutral"}
-QUERY = "select comment_id, comment_text from silver.stg_comments order by md5(comment_id) limit 200"
+QUERY = "select comment_id, comment_text from staging.stg_comments order by md5(comment_id) limit 200"
 
 
 def make_sheet():
