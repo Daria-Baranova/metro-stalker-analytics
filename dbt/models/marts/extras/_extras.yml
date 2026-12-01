@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: mart_prices
+    description: >
+      Ціни 6 ігор у США і Україні, також у доларах за останнім відомим курсом НБУ.
+      Для таблиці цін у README, у рішенні не використовується.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "appid || '-' || country"
+    columns:
+      - name: price_final_usd
+        description: Ціна зі знижкою в доларах США.
+        data_tests: [not_null]

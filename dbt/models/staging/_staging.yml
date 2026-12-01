@@ -43,7 +43,6 @@ models:
   - name: stg_prices
     description: >
       Поточні ціни 6 ігор у США і Україні. Ціни в одиницях валюти (не центах).
-      price_final_usd — за останнім відомим курсом НБУ.
     data_tests:
       - unique:
           arguments:
@@ -60,8 +59,15 @@ models:
           - accepted_values:
               arguments:
                 values: ["USD", "UAH"]
-      - name: price_final_usd
-        description: Ціна зі знижкою в доларах США.
+
+  - name: stg_nbu_rates
+    description: Курс НБУ — гривень за 1 одиницю валюти. Один рядок = валюта × дата.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "currency || '-' || rate_date"
+    columns:
+      - name: uah_per_unit
         data_tests: [not_null]
 
   - name: stg_comments
