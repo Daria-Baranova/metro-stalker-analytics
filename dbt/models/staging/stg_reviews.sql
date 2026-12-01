@@ -1,3 +1,5 @@
+{{ config(materialized='table') }}
+
 with source as (
     select * from {{ source('bronze', 'steam_reviews') }}
 ),

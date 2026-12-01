@@ -5,6 +5,7 @@ models:
     description: >
       Відгуки Steam без дублів, до analysis_end_date. Час — UTC.
       Один рядок = один відгук = один гравець × гра.
+      Таблиця, а не view: так сіль HASH_SALT не зберігається в тексті view.
     columns:
       - name: review_id
         description: ID відгуку в Steam.
