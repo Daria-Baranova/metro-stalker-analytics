@@ -63,13 +63,13 @@ flowchart LR
     C[YouTube comments] --> D
     D --> E[(PostgreSQL: bronze)]
     E --> V[VADER sentiment] --> E
-    E --> F[dbt: silver → gold star schema → marts]
+    E --> F[dbt: staging → intermediate → core star schema → marts]
     F --> G[results/decision_table.csv]
     F --> H[Superset dashboard]
 ```
 
 - **dlt:** інкрементальне завантаження Steam з повторами, паралельними шматками і schema contracts.
-- **dbt:** 18 моделей, 7 seeds, 1 snapshot (ціни, SCD2), 63 тести даних + 2 unit tests, contract на `mart_decision`, source freshness, exposure для дашборду.
+- **dbt:** 19 моделей, 7 seeds, 1 snapshot (ціни, SCD2), 64 тести даних + 2 unit tests, contract на `mart_decision`, source freshness, exposure для дашборду.
 - **Superset:** дашборд зберігається як код у `superset/export/` і автоматично імпортується через `run_all.py`.
 
 **Стек:** Python 3.12 · dlt 1.30 · PostgreSQL 16.15 · dbt-core 1.12.5 (dbt-postgres 1.11) · Apache Superset 6.1.0 · Docker Compose · vaderSentiment 3.3.2
@@ -104,7 +104,7 @@ flowchart LR
    - `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` — будь-які;
    - `SUPERSET_SECRET_KEY` — довгий випадковий рядок;
    - `SUPERSET_ADMIN_PASSWORD` — придумайте пароль, з яким будете входити в дашборд;
-   - `HASH_SALT` — випадковий рядок. dbt хешує ним Steam ID: починаючи з шару silver, моделі й дашборд бачать лише хеші. Сирі таблиці `bronze` у вашій локальній базі зберігають справжні ID;
+   - `HASH_SALT` — випадковий рядок. dbt хешує ним Steam ID: починаючи з шару staging, моделі й дашборд бачать лише хеші. Сирі таблиці `bronze` у вашій локальній базі зберігають справжні ID;
    - `YOUTUBE_API_KEY` — за бажанням, див. [Як отримати ключ YouTube](#як-отримати-ключ-youtube). Залиште порожнім, щоб пропустити YouTube.
 3. Запустіть базу і Superset. Першого разу Docker завантажить і збере образи:
    ```bash
@@ -173,7 +173,7 @@ flowchart LR
 ├── run_all.py           # запускає всі кроки по черзі і записує тривалість
 ├── ingest/              # dlt: відгуки Steam, ціни, YouTube
 ├── analysis/            # VADER, ручна перевірка, експорт CSV
-├── dbt/                 # silver, gold, марти, тести, snapshot, exposure
+├── dbt/                 # staging, intermediate, core, марти, тести, snapshot, exposure
 ├── superset/            # Dockerfile, експорт / імпорт дашборду
 ├── docs/                # правило рішення (закомічене до аналізу)
 ├── results/             # decision_table.csv

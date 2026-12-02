@@ -63,13 +63,13 @@ flowchart LR
     C[YouTube comments] --> D
     D --> E[(PostgreSQL: bronze)]
     E --> V[VADER sentiment] --> E
-    E --> F[dbt: silver → gold star schema → marts]
+    E --> F[dbt: staging → intermediate → core star schema → marts]
     F --> G[results/decision_table.csv]
     F --> H[Superset dashboard]
 ```
 
 - **dlt:** incremental Steam ingestion with retries, parallel chunks and schema contracts.
-- **dbt:** 18 models, 7 seeds, 1 snapshot (SCD2 prices), 63 data tests + 2 unit tests, a model contract on `mart_decision`, source freshness, an exposure for the dashboard.
+- **dbt:** 19 models, 7 seeds, 1 snapshot (SCD2 prices), 64 data tests + 2 unit tests, a model contract on `mart_decision`, source freshness, an exposure for the dashboard.
 - **Superset:** the dashboard is stored as code in `superset/export/` and imported automatically by `run_all.py`.
 
 **Stack:** Python 3.12 · dlt 1.30 · PostgreSQL 16.15 · dbt-core 1.12.5 (dbt-postgres 1.11) · Apache Superset 6.1.0 · Docker Compose · vaderSentiment 3.3.2
@@ -104,7 +104,7 @@ Tested on Windows 11. The macOS and Linux commands are given but not tested.
    - `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`: any values;
    - `SUPERSET_SECRET_KEY`: a long random string;
    - `SUPERSET_ADMIN_PASSWORD`: make up a password; you will use it to log in to the dashboard;
-   - `HASH_SALT`: a random string. dbt uses it to hash Steam IDs: from the silver layer on, the models and the dashboard see only hashes. The raw `bronze` tables in your local database keep the original IDs;
+   - `HASH_SALT`: a random string. dbt uses it to hash Steam IDs: from the staging layer on, the models and the dashboard see only hashes. The raw `bronze` tables in your local database keep the original IDs;
    - `YOUTUBE_API_KEY`: optional, see [How to get a YouTube key](#how-to-get-a-youtube-key). Leave it empty to skip YouTube.
 3. Start the database and Superset. The first time, Docker downloads and builds the images:
    ```bash
@@ -173,7 +173,7 @@ One run uses about 100 of the 10,000 free daily quota units (about 9,300 comment
 ├── run_all.py           # runs every step in order and logs the duration
 ├── ingest/              # dlt pipelines: Steam reviews, prices, YouTube
 ├── analysis/            # VADER, manual check, CSV export
-├── dbt/                 # silver, gold, marts, tests, snapshot, exposure
+├── dbt/                 # staging, intermediate, core, marts, tests, snapshot, exposure
 ├── superset/            # Dockerfile, dashboard export / import
 ├── docs/                # decision rule (committed before the analysis)
 ├── results/             # decision_table.csv
