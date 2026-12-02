@@ -1,0 +1,103 @@
+version: 2
+
+semantic_models:
+  - name: reviews
+    description: Відгуки Steam лише 7 мовами сегментів. Grain — один відгук.
+    model: ref('fct_reviews')
+    defaults:
+      agg_time_dimension: created_date
+    entities:
+      - name: review
+        type: primary
+        expr: review_id
+      - name: player
+        type: foreign
+        expr: player_id
+      - name: game
+        type: foreign
+        expr: appid
+      - name: language
+        type: foreign
+    dimensions:
+      - name: created_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: is_positive
+        type: categorical
+    measures:
+      - name: review_count
+        agg: count
+        expr: review_id
+      - name: positive_review_count
+        agg: sum
+        expr: "case when is_positive then 1 else 0 end"
+      - name: reviewer_count
+        agg: count_distinct
+        expr: player_id
+
+  - name: players
+    description: Гравці (хеш steamid). Grain — один гравець.
+    model: ref('dim_players')
+    entities:
+      - name: player
+        type: primary
+        expr: player_id
+    dimensions:
+      - name: activity_group
+        type: categorical
+
+  - name: games
+    description: Ігри. Grain — одна гра Steam.
+    model: ref('dim_games')
+    entities:
+      - name: game
+        type: primary
+        expr: appid
+    dimensions:
+      - name: game_name
+        type: categorical
+      - name: role
+        type: categorical
+
+  - name: languages
+    description: Мови сегментів. Grain — одна мова.
+    model: ref('dim_language')
+    entities:
+      - name: language
+        type: primary
+    dimensions:
+      - name: language_name
+        type: categorical
+      - name: is_eu5
+        type: categorical
+
+metrics:
+  - name: review_count
+    label: Reviews
+    description: Кількість відгуків.
+    type: simple
+    type_params:
+      measure: review_count
+
+  - name: positive_review_count
+    label: Positive reviews
+    description: Кількість позитивних відгуків (автор рекомендує гру).
+    type: simple
+    type_params:
+      measure: positive_review_count
+
+  - name: reviewer_count
+    label: Reviewers
+    description: Кількість різних авторів відгуків.
+    type: simple
+    type_params:
+      measure: reviewer_count
+
+  - name: positive_share
+    label: Share of positive reviews
+    description: Частка позитивних відгуків.
+    type: ratio
+    type_params:
+      numerator: positive_review_count
+      denominator: review_count

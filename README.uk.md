@@ -66,13 +66,14 @@ flowchart LR
     E --> F[dbt: staging → intermediate → core star schema → marts]
     F --> G[results/decision_table.csv]
     F --> H[Superset dashboard]
+    F --> S[MetricFlow semantic layer]
 ```
 
 - **dlt:** інкрементальне завантаження Steam з повторами, паралельними шматками і schema contracts.
-- **dbt:** 19 моделей, 7 seeds, 1 snapshot (ціни, SCD2), 77 тестів даних + 5 unit tests, contract на `mart_decision`, source freshness, exposure для дашборду.
+- **dbt:** 20 моделей, 7 seeds, 1 snapshot (ціни, SCD2), 79 тестів даних + 5 unit tests, contract на `mart_decision`, source freshness, exposure для дашборду, семантичний шар MetricFlow (див. [нижче](#семантичний-шар-експеримент)).
 - **Superset:** дашборд зберігається як код у `superset/export/` і автоматично імпортується через `run_all.py`. Superset підключається до бази як користувач лише для читання, який бачить тільки схему `marts`.
 
-**Стек:** Python 3.12 · dlt 1.30 · PostgreSQL 16.15 · dbt-core 1.12.5 (dbt-postgres 1.11) · Apache Superset 6.1.0 · Docker Compose · vaderSentiment 3.3.2
+**Стек:** Python 3.12 · dlt 1.30 · PostgreSQL 16.15 · dbt-core 1.12.5 (dbt-postgres 1.11, dbt-metricflow 0.16) · Apache Superset 6.1.0 · Docker Compose · vaderSentiment 3.3.2
 
 ## Як запустити
 
@@ -167,6 +168,28 @@ flowchart LR
 
 Один запуск використовує приблизно 100 з 10 000 безкоштовних одиниць квоти на день (близько 9 300 коментарів, по 100 за запит).
 
+## Семантичний шар (експеримент)
+
+Зіркову схему `core` (відгуки, гравці, ігри, мови) також описано як **семантичний шар MetricFlow**: [dbt/models/semantic/_semantic.yml](dbt/models/semantic/_semantic.yml). Метрики визначені один раз у YAML, а `mf query` сам будує SQL. Тому AI-асистент може спершу переглянути метрики й розрізи, а потім відповісти на питання без написання SQL, і числа завжди збігаються.
+
+- **Метрики:** `review_count`, `positive_review_count`, `reviewer_count`, `positive_share`.
+- **Розрізи:** мова, гра та її роль (base / control / metro), група активності гравця, час (від дня до року).
+- **Саме рішення** (ліфт) лишається у вітринах `marts`: воно потребує логіки на рівні гравця.
+
+Після `run_all.py` виконайте в папці репозиторію (Windows):
+```powershell
+$env:DBT_PROJECT_DIR = "dbt"; $env:DBT_PROFILES_DIR = "dbt"
+.venv\Scripts\mf list metrics
+.venv\Scripts\mf query --metrics positive_share,review_count --group-by language__language_name
+```
+macOS або Linux: `export DBT_PROJECT_DIR=dbt DBT_PROFILES_DIR=dbt`, далі `.venv/bin/mf`.
+
+**Приклад питання:** як змінювалась частка позитивних відгуків на S.T.A.L.K.E.R. 2 після релізу?
+```powershell
+.venv\Scripts\mf query --metrics positive_share,review_count --group-by metric_time__quarter --where "{{ Dimension('game__role') }} = 'base'" --order metric_time__quarter
+```
+**Відповідь:** 86% у квартал релізу (IV квартал 2024, 52 780 відгуків), 71% у II кварталі 2025 і близько 80% з IV кварталу 2025. Склад мов відгуків з часом теж змінюється, тож це опис тренду, а не його пояснення.
+
 ## Репозиторій
 
 ```
@@ -174,7 +197,7 @@ flowchart LR
 ├── run_all.py           # запускає всі кроки по черзі і записує тривалість
 ├── ingest/              # dlt: відгуки Steam, ціни, YouTube
 ├── analysis/            # VADER, ручна перевірка, експорт CSV
-├── dbt/                 # staging, intermediate, core, марти, тести, snapshot, exposure
+├── dbt/                 # staging, intermediate, core, марти, семантичний шар, тести, snapshot, exposure
 ├── superset/            # Dockerfile, експорт / імпорт дашборду
 ├── docs/                # правило рішення (закомічене до аналізу)
 ├── results/             # decision_table.csv

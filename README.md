@@ -66,13 +66,14 @@ flowchart LR
     E --> F[dbt: staging → intermediate → core star schema → marts]
     F --> G[results/decision_table.csv]
     F --> H[Superset dashboard]
+    F --> S[MetricFlow semantic layer]
 ```
 
 - **dlt:** incremental Steam ingestion with retries, parallel chunks and schema contracts.
-- **dbt:** 19 models, 7 seeds, 1 snapshot (SCD2 prices), 77 data tests + 5 unit tests, a model contract on `mart_decision`, source freshness, an exposure for the dashboard.
+- **dbt:** 20 models, 7 seeds, 1 snapshot (SCD2 prices), 79 data tests + 5 unit tests, a model contract on `mart_decision`, source freshness, an exposure for the dashboard, a MetricFlow semantic layer (see [below](#semantic-layer-experiment)).
 - **Superset:** the dashboard is stored as code in `superset/export/` and imported automatically by `run_all.py`. Superset connects as a read-only database user that sees only the `marts` schema.
 
-**Stack:** Python 3.12 · dlt 1.30 · PostgreSQL 16.15 · dbt-core 1.12.5 (dbt-postgres 1.11) · Apache Superset 6.1.0 · Docker Compose · vaderSentiment 3.3.2
+**Stack:** Python 3.12 · dlt 1.30 · PostgreSQL 16.15 · dbt-core 1.12.5 (dbt-postgres 1.11, dbt-metricflow 0.16) · Apache Superset 6.1.0 · Docker Compose · vaderSentiment 3.3.2
 
 ## Run it yourself
 
@@ -167,6 +168,28 @@ The key is free, and each person uses their own. Never commit `.env` to Git (it 
 
 One run uses about 100 of the 10,000 free daily quota units (about 9,300 comments, 100 per request).
 
+## Semantic layer (experiment)
+
+The core star schema (reviews, players, games, languages) is also described as a **MetricFlow semantic layer**: [dbt/models/semantic/_semantic.yml](dbt/models/semantic/_semantic.yml). Metrics are defined once in YAML, and `mf query` builds the SQL itself. So an AI assistant can first list the metrics and dimensions and then answer a question without writing SQL, and the numbers always match.
+
+- **Metrics:** `review_count`, `positive_review_count`, `reviewer_count`, `positive_share`.
+- **Dimensions:** language, game and its role (base / control / metro), player activity group, time (day to year).
+- **The decision itself** (the lift) stays in the `marts`: it needs player-level logic.
+
+After `run_all.py`, run in the repository folder (Windows):
+```powershell
+$env:DBT_PROJECT_DIR = "dbt"; $env:DBT_PROFILES_DIR = "dbt"
+.venv\Scripts\mf list metrics
+.venv\Scripts\mf query --metrics positive_share,review_count --group-by language__language_name
+```
+macOS or Linux: `export DBT_PROJECT_DIR=dbt DBT_PROFILES_DIR=dbt`, then `.venv/bin/mf`.
+
+**Example question:** how did the share of positive S.T.A.L.K.E.R. 2 reviews change after launch?
+```powershell
+.venv\Scripts\mf query --metrics positive_share,review_count --group-by metric_time__quarter --where "{{ Dimension('game__role') }} = 'base'" --order metric_time__quarter
+```
+**Answer:** 86% in the launch quarter (Q4 2024, 52,780 reviews), 71% in Q2 2025, and about 80% since Q4 2025. The mix of review languages also changes over time, so this describes the trend but does not explain it.
+
 ## Repository
 
 ```
@@ -174,7 +197,7 @@ One run uses about 100 of the 10,000 free daily quota units (about 9,300 comment
 ├── run_all.py           # runs every step in order and logs the duration
 ├── ingest/              # dlt pipelines: Steam reviews, prices, YouTube
 ├── analysis/            # VADER, manual check, CSV export
-├── dbt/                 # staging, intermediate, core, marts, tests, snapshot, exposure
+├── dbt/                 # staging, intermediate, core, marts, semantic layer, tests, snapshot, exposure
 ├── superset/            # Dockerfile, dashboard export / import
 ├── docs/                # decision rule (committed before the analysis)
 ├── results/             # decision_table.csv
