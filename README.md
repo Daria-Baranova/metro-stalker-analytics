@@ -187,6 +187,7 @@ One run uses about 100 of the 10,000 free daily quota units (about 9,300 comment
 - **A review stands in for playing:** we count reviews, not players, and assume that S.T.A.L.K.E.R. 2 and Far Cry 5 players review equally often.
 - **One control game:** Far Cry 5 came out in 2018, so its 2024–2026 reviewers are mostly late or sale buyers. A second control game would test this.
 - **Language ≠ country:** a segment is the review language. Using English as the global test is an assumption.
+- **Metro reviews only in the 7 languages:** reviews in russian are not used, on principle. Before 2022, Ukrainian players may have reviewed Metro in russian, so the ukrainian lift (0.34) is likely underestimated (see [report, section 3](report/report.md#3-why)).
 - **Snapshot as of Oct 19, 2026:** a rerun may differ slightly.
 - **Trailer sentiment is unreliable:** VADER was right on only 48% of 140 hand-labeled comments.
 
