@@ -69,7 +69,7 @@ flowchart LR
 ```
 
 - **dlt:** incremental Steam ingestion with retries, parallel chunks and schema contracts.
-- **dbt:** 19 models, 7 seeds, 1 snapshot (SCD2 prices), 64 data tests + 2 unit tests, a model contract on `mart_decision`, source freshness, an exposure for the dashboard.
+- **dbt:** 19 models, 7 seeds, 1 snapshot (SCD2 prices), 77 data tests + 5 unit tests, a model contract on `mart_decision`, source freshness, an exposure for the dashboard.
 - **Superset:** the dashboard is stored as code in `superset/export/` and imported automatically by `run_all.py`. Superset connects as a read-only database user that sees only the `marts` schema.
 
 **Stack:** Python 3.12 · dlt 1.30 · PostgreSQL 16.15 · dbt-core 1.12.5 (dbt-postgres 1.11) · Apache Superset 6.1.0 · Docker Compose · vaderSentiment 3.3.2

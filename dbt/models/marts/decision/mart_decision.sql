@@ -1,11 +1,18 @@
-with overlap as (
+with segments as (
+    select language as segment from {{ ref('dim_language') }}
+    union all
+    select 'eu5' as segment
+),
+
+overlap as (
     select * from {{ ref('mart_overlap') }}
     where activity_group = 'all'
 ),
 
-checks as (
+joined as (
+    -- left join: сегмент без даних не зникає, а отримує «Мало даних»
     select
-        overlap.segment,
+        segments.segment,
         overlap.lift,
         overlap.lift_ci_low,
         overlap.lift_ci_high,
@@ -14,32 +21,38 @@ checks as (
         satisfaction.delta_pp,
         satisfaction.delta_pp_ci_low,
         satisfaction.delta_pp_ci_high,
-        audience.audience_not_played,
-        overlap.n_s,
-        overlap.n_f,
-        satisfaction.n_c,
-        satisfaction.n_o,
+        coalesce(audience.audience_not_played, 0) as audience_not_played,
+        coalesce(overlap.n_s, 0) as n_s,
+        coalesce(overlap.x_s, 0) as x_s,
+        coalesce(overlap.n_f, 0) as n_f,
+        coalesce(overlap.x_f, 0) as x_f,
+        coalesce(satisfaction.n_c, 0) as n_c,
+        coalesce(satisfaction.x_c, 0) as x_c,
+        coalesce(satisfaction.n_o, 0) as n_o,
+        coalesce(satisfaction.x_o, 0) as x_o
+    from segments
+    left join overlap on segments.segment = overlap.segment
+    left join {{ ref('mart_satisfaction') }} as satisfaction
+        on segments.segment = satisfaction.segment
+    left join {{ ref('int_audience') }} as audience
+        on segments.segment = audience.segment
+),
+
+checks as (
+    select
+        *,
         (
-            least(overlap.n_s, overlap.n_f, satisfaction.n_c, satisfaction.n_o)
-                < {{ var('min_group_n') }}
-            or least(overlap.x_s, overlap.x_f, satisfaction.x_c, satisfaction.x_o)
-                < {{ var('min_group_x') }}
-            or least(
-                overlap.n_s - overlap.x_s, overlap.n_f - overlap.x_f,
-                satisfaction.n_c - satisfaction.x_c, satisfaction.n_o - satisfaction.x_o
-            ) < {{ var('min_group_x') }}
+            least(n_s, n_f, n_c, n_o) < {{ var('min_group_n') }}
+            or least(x_s, x_f, x_c, x_o) < {{ var('min_group_x') }}
+            or least(n_s - x_s, n_f - x_f, n_c - x_c, n_o - x_o) < {{ var('min_group_x') }}
         ) as is_low_data,
         coalesce(
-            overlap.lift >= {{ var('lift_threshold') }}
-            and abs(overlap.z) >= {{ var('z_bonferroni') }},
+            lift >= {{ var('lift_threshold') }}
+            and abs(z) >= {{ var('z_bonferroni') }},
             false
         ) as condition_a,
-        coalesce(satisfaction.delta_pp >= {{ var('satisfaction_delta_pp') }}, false) as condition_b
-    from overlap
-    inner join {{ ref('mart_satisfaction') }} as satisfaction
-        on overlap.segment = satisfaction.segment
-    inner join {{ ref('int_audience') }} as audience
-        on overlap.segment = audience.segment
+        coalesce(delta_pp >= {{ var('satisfaction_delta_pp') }}, false) as condition_b
+    from joined
 ),
 
 labeled as (

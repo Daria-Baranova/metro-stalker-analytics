@@ -10,6 +10,15 @@ models:
       - unique:
           arguments:
             column_name: "segment || '-' || activity_group"
+    columns:
+      - name: n_s
+        data_tests: [not_null]
+      - name: x_s
+        data_tests: [not_null]
+      - name: n_f
+        data_tests: [not_null]
+      - name: x_f
+        data_tests: [not_null]
 
   - name: int_satisfaction_counts
     description: >
@@ -19,9 +28,19 @@ models:
     columns:
       - name: segment
         data_tests: [unique, not_null]
+      - name: n_c
+        data_tests: [not_null]
+      - name: x_c
+        data_tests: [not_null]
+      - name: n_o
+        data_tests: [not_null]
+      - name: x_o
+        data_tests: [not_null]
 
   - name: int_audience
     description: M8 — гравці S.T.A.L.K.E.R. 2 (S⁺), які ще не писали відгук на Metro. Grain — сегмент.
     columns:
       - name: segment
         data_tests: [unique, not_null]
+      - name: audience_not_played
+        data_tests: [not_null]

@@ -13,10 +13,11 @@ models:
       - name: appid
         description: ID гри в Steam.
         data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: [1643320, 552520, 412020, 286690, 287390]
+        - not_null
+        - relationships:
+            arguments:
+              to: ref('games')
+              field: appid
       - name: language
         description: Мова клієнта Steam автора = сегмент.
         data_tests:
@@ -49,6 +50,12 @@ models:
           arguments:
             column_name: "appid || '-' || country"
     columns:
+      - name: appid
+        data_tests:
+        - relationships:
+            arguments:
+              to: ref('games')
+              field: appid
       - name: country
         description: Країна магазину Steam.
         data_tests:

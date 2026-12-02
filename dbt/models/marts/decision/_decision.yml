@@ -35,7 +35,12 @@ models:
     columns:
       - name: segment
         data_type: text
-        data_tests: [unique, not_null]
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["english", "ukrainian", "german", "french", "spanish", "italian", "polish", "eu5"]
       - name: label
         data_type: text
         data_tests:
@@ -113,3 +118,125 @@ unit_tests:
       rows:
         - {segment: diff_10, pos_c: 0.9, pos_o: 0.8, delta_pp: 10.0,
            delta_pp_ci_low: 3.62, delta_pp_ci_high: 16.38}
+
+
+  - name: mart_decision_labels
+    description: >
+      Усі мітки за правилом рішення, коли english = Так.
+      polish без рядка в mart_satisfaction не зникає, а отримує «Мало даних».
+    model: mart_decision
+    given:
+      - input: ref('dim_language')
+        rows:
+          - {language: english}
+          - {language: german}
+          - {language: french}
+          - {language: spanish}
+          - {language: polish}
+      - input: ref('mart_overlap')
+        rows:
+          - {segment: english, activity_group: all, lift: 2.0, z: 5.0, n_s: 1000, x_s: 200, n_f: 1000, x_f: 100}
+          - {segment: german, activity_group: all, lift: 2.0, z: 5.0, n_s: 1000, x_s: 200, n_f: 1000, x_f: 100}
+          - {segment: french, activity_group: all, lift: 1.2, z: 1.0, n_s: 1000, x_s: 120, n_f: 1000, x_f: 100}
+          - {segment: spanish, activity_group: all, lift: 2.0, z: 5.0, n_s: 50, x_s: 20, n_f: 1000, x_f: 100}
+          - {segment: polish, activity_group: all, lift: 2.0, z: 5.0, n_s: 1000, x_s: 200, n_f: 1000, x_f: 100}
+          - {segment: eu5, activity_group: all, lift: 1.2, z: 1.0, n_s: 1000, x_s: 120, n_f: 1000, x_f: 100}
+      - input: ref('mart_satisfaction')
+        rows:
+          - {segment: english, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+          - {segment: german, delta_pp: -10, n_c: 200, x_c: 140, n_o: 1000, x_o: 800}
+          - {segment: french, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+          - {segment: spanish, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+          - {segment: eu5, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+      - input: ref('int_audience')
+        rows:
+          - {segment: english, audience_not_played: 500}
+      - input: ref('decision_labels')
+        rows:
+          - {label: "Yes", action: Increased budget, priority: 1}
+          - {label: Test, action: A/B test of increased budget, priority: 2}
+          - {label: "No", action: Base budget, priority: 3}
+          - {label: Low data, action: Base budget, priority: 4}
+    expect:
+      rows:
+        - {segment: english, label: "Yes", action: Increased budget}
+        - {segment: german, label: Test, action: A/B test of increased budget}
+        - {segment: french, label: "No", action: Base budget}
+        - {segment: spanish, label: Low data, action: "As EU-5: Base budget"}
+        - {segment: polish, label: Low data, action: "As EU-5: Base budget"}
+        - {segment: eu5, label: "No", action: Base budget}
+
+  - name: mart_decision_english_no
+    description: >
+      english = Ні: гіпотеза провалена, тож «Так» отримує лише A/B-тест.
+      «Мало даних» бере дію рядка «5 мов ЄС».
+    model: mart_decision
+    given:
+      - input: ref('dim_language')
+        rows:
+          - {language: english}
+          - {language: german}
+          - {language: french}
+      - input: ref('mart_overlap')
+        rows:
+          - {segment: english, activity_group: all, lift: 1.2, z: 1.0, n_s: 1000, x_s: 120, n_f: 1000, x_f: 100}
+          - {segment: german, activity_group: all, lift: 2.0, z: 5.0, n_s: 1000, x_s: 200, n_f: 1000, x_f: 100}
+          - {segment: french, activity_group: all, lift: 2.0, z: 5.0, n_s: 50, x_s: 20, n_f: 1000, x_f: 100}
+          - {segment: eu5, activity_group: all, lift: 2.0, z: 5.0, n_s: 1000, x_s: 200, n_f: 1000, x_f: 100}
+      - input: ref('mart_satisfaction')
+        rows:
+          - {segment: english, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+          - {segment: german, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+          - {segment: french, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+          - {segment: eu5, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+      - input: ref('int_audience')
+        rows:
+          - {segment: english, audience_not_played: 500}
+      - input: ref('decision_labels')
+        rows:
+          - {label: "Yes", action: Increased budget, priority: 1}
+          - {label: Test, action: A/B test of increased budget, priority: 2}
+          - {label: "No", action: Base budget, priority: 3}
+          - {label: Low data, action: Base budget, priority: 4}
+    expect:
+      rows:
+        - {segment: english, label: "No", action: Base budget}
+        - {segment: german, label: "Yes", action: A/B test of increased budget}
+        - {segment: french, label: Low data, action: "As EU-5: A/B test of increased budget"}
+        - {segment: eu5, label: "Yes", action: A/B test of increased budget}
+
+  - name: mart_decision_undefined_cases
+    description: >
+      Правило рішення не описує два випадки: «Мало даних» у самого eu5 і «Мало даних» в english.
+      Тест фіксує, як поводиться код: eu5 посилається сам на себе («As EU-5: …»),
+      а «Так» лишається «Так». На реальних даних цих випадків немає.
+    model: mart_decision
+    given:
+      - input: ref('dim_language')
+        rows:
+          - {language: english}
+          - {language: german}
+      - input: ref('mart_overlap')
+        rows:
+          - {segment: english, activity_group: all, lift: 2.0, z: 5.0, n_s: 50, x_s: 20, n_f: 1000, x_f: 100}
+          - {segment: german, activity_group: all, lift: 2.0, z: 5.0, n_s: 1000, x_s: 200, n_f: 1000, x_f: 100}
+          - {segment: eu5, activity_group: all, lift: 2.0, z: 5.0, n_s: 50, x_s: 20, n_f: 1000, x_f: 100}
+      - input: ref('mart_satisfaction')
+        rows:
+          - {segment: english, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+          - {segment: german, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+          - {segment: eu5, delta_pp: 0, n_c: 200, x_c: 160, n_o: 1000, x_o: 800}
+      - input: ref('int_audience')
+        rows:
+          - {segment: english, audience_not_played: 500}
+      - input: ref('decision_labels')
+        rows:
+          - {label: "Yes", action: Increased budget, priority: 1}
+          - {label: Test, action: A/B test of increased budget, priority: 2}
+          - {label: "No", action: Base budget, priority: 3}
+          - {label: Low data, action: Base budget, priority: 4}
+    expect:
+      rows:
+        - {segment: english, label: Low data, action: "As EU-5: Base budget"}
+        - {segment: german, label: "Yes", action: Increased budget}
+        - {segment: eu5, label: Low data, action: "As EU-5: Base budget"}

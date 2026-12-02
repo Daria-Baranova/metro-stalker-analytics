@@ -69,7 +69,7 @@ flowchart LR
 ```
 
 - **dlt:** інкрементальне завантаження Steam з повторами, паралельними шматками і schema contracts.
-- **dbt:** 19 моделей, 7 seeds, 1 snapshot (ціни, SCD2), 64 тести даних + 2 unit tests, contract на `mart_decision`, source freshness, exposure для дашборду.
+- **dbt:** 19 моделей, 7 seeds, 1 snapshot (ціни, SCD2), 77 тестів даних + 5 unit tests, contract на `mart_decision`, source freshness, exposure для дашборду.
 - **Superset:** дашборд зберігається як код у `superset/export/` і автоматично імпортується через `run_all.py`. Superset підключається до бази як користувач лише для читання, який бачить тільки схему `marts`.
 
 **Стек:** Python 3.12 · dlt 1.30 · PostgreSQL 16.15 · dbt-core 1.12.5 (dbt-postgres 1.11) · Apache Superset 6.1.0 · Docker Compose · vaderSentiment 3.3.2
