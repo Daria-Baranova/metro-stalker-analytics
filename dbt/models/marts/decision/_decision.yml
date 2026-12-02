@@ -84,7 +84,7 @@ models:
 
 unit_tests:
   - name: mart_overlap_formulas
-    description: Формули CI, lift, z і p-value на відомих числах (пораховано окремо в Python).
+    description: Формули CI (Wilson), lift (Katz), z і p-value на відомих числах (пораховано окремо в Python).
     model: mart_overlap
     given:
       - input: ref('int_overlap_counts')
@@ -94,21 +94,21 @@ unit_tests:
           - {segment: empty, activity_group: all, n_s: 0, x_s: 0, n_f: 100, x_f: 10}
     expect:
       rows:
-        - {segment: lift_2, p_s: 0.2, p_s_ci_low: 0.1752, p_s_ci_high: 0.2248,
-           p_f: 0.1, p_f_ci_low: 0.0814, p_f_ci_high: 0.1186,
+        - {segment: lift_2, p_s: 0.2, p_s_ci_low: 0.1764, p_s_ci_high: 0.2259,
+           p_f: 0.1, p_f_ci_low: 0.0829, p_f_ci_high: 0.1202,
            lift: 2.0, lift_ci_low: 1.5995, lift_ci_high: 2.5008,
            z: 6.2622, p_value: 0.0}
-        - {segment: equal, p_s: 0.1, p_s_ci_low: 0.0737, p_s_ci_high: 0.1263,
-           p_f: 0.1, p_f_ci_low: 0.0737, p_f_ci_high: 0.1263,
+        - {segment: equal, p_s: 0.1, p_s_ci_low: 0.0767, p_s_ci_high: 0.1294,
+           p_f: 0.1, p_f_ci_low: 0.0767, p_f_ci_high: 0.1294,
            lift: 1.0, lift_ci_low: 0.6894, lift_ci_high: 1.4505,
            z: 0.0, p_value: 1.0}
         - {segment: empty, p_s: null, p_s_ci_low: null, p_s_ci_high: null,
-           p_f: 0.1, p_f_ci_low: 0.0412, p_f_ci_high: 0.1588,
+           p_f: 0.1, p_f_ci_low: 0.0552, p_f_ci_high: 0.1744,
            lift: null, lift_ci_low: null, lift_ci_high: null,
            z: null, p_value: null}
 
   - name: mart_satisfaction_formulas
-    description: Різниця часток і її 95% CI у п.п. (пораховано окремо в Python).
+    description: Різниця часток і її 95% CI (Newcombe) у п.п. (пораховано окремо в Python).
     model: mart_satisfaction
     given:
       - input: ref('int_satisfaction_counts')
@@ -117,7 +117,7 @@ unit_tests:
     expect:
       rows:
         - {segment: diff_10, pos_c: 0.9, pos_o: 0.8, delta_pp: 10.0,
-           delta_pp_ci_low: 3.62, delta_pp_ci_high: 16.38}
+           delta_pp_ci_low: 2.20, delta_pp_ci_high: 15.17}
 
 
   - name: mart_decision_labels

@@ -3,9 +3,15 @@
 {%- endmacro %}
 
 
+{# Wilson score interval: точніший за Wald на малих групах і біля 0% / 100% #}
 {% macro ci_bound(x, n, sign) -%}
-    {{ share(x, n) }} {{ sign }} {{ var('z_95') }}
-        * sqrt({{ share(x, n) }} * (1 - {{ share(x, n) }}) / nullif({{ n }}, 0))
+    (
+        ({{ x }}) + {{ var('z_95') }} * {{ var('z_95') }} / 2.0
+        {{ sign }} {{ var('z_95') }} * sqrt(
+            ({{ x }}) * (({{ n }}) - ({{ x }}))::numeric / nullif({{ n }}, 0)
+            + {{ var('z_95') }} * {{ var('z_95') }} / 4.0
+        )
+    ) / nullif(({{ n }}) + {{ var('z_95') }} * {{ var('z_95') }}, 0)
 {%- endmacro %}
 
 
@@ -45,10 +51,19 @@
 {%- endmacro %}
 
 
+{# Newcombe (hybrid score): різниця часток через межі Wilson обох груп #}
 {% macro diff_ci_bound(x1, n1, x2, n2, sign) -%}
-    ({{ share(x1, n1) }} - {{ share(x2, n2) }})
-    {{ sign }} {{ var('z_95') }} * sqrt(
-        {{ share(x1, n1) }} * (1 - {{ share(x1, n1) }}) / nullif({{ n1 }}, 0)
-        + {{ share(x2, n2) }} * (1 - {{ share(x2, n2) }}) / nullif({{ n2 }}, 0)
+    {%- set p1 = share(x1, n1) -%}
+    {%- set p2 = share(x2, n2) -%}
+    {%- if sign == '-' -%}
+    ({{ p1 }} - {{ p2 }}) - sqrt(
+        power({{ p1 }} - ({{ ci_low(x1, n1) }}), 2)
+        + power(({{ ci_high(x2, n2) }}) - {{ p2 }}, 2)
     )
+    {%- else -%}
+    ({{ p1 }} - {{ p2 }}) + sqrt(
+        power(({{ ci_high(x1, n1) }}) - {{ p1 }}, 2)
+        + power({{ p2 }} - ({{ ci_low(x2, n2) }}), 2)
+    )
+    {%- endif -%}
 {%- endmacro %}

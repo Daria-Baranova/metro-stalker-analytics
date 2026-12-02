@@ -52,7 +52,7 @@ For each segment, we ask **two questions**:
 
 **Fair play:** the rule was committed to Git **before** I saw any results: [docs/decision_rule.md](docs/decision_rule.md), Oct 20, 2026, commit `f246ce6`. So the thresholds were not tuned to the data. The file is in Ukrainian; its labels map as Так = Yes, Тестово = Test, Ні = No, Мало даних = Low data.
 
-*For analysts:* two-proportion z-test with `|z| ≥ 2.69` (Bonferroni correction for 7 segments), 95% confidence intervals (Wald; Katz log interval for the lift). Low data also applies when a group has fewer than 10 cases of an outcome. Criterion B uses the difference itself, without a significance test. All numbers are on dashboard tab 4.
+*For analysts:* two-proportion z-test with `|z| ≥ 2.69` (Bonferroni correction for 7 segments), 95% confidence intervals (Wilson; Newcombe for the difference of two shares; Katz log interval for the lift). The intervals are for display only: criterion A uses the stricter Bonferroni threshold. Low data also applies when a group has fewer than 10 cases of an outcome. Criterion B uses the difference itself, without a significance test. All numbers are on dashboard tab 4.
 
 ## Architecture
 

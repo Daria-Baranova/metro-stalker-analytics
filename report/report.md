@@ -56,7 +56,8 @@ The project decides only **where** to add budget, not **how much**. The amount a
 - **One control game.** Far Cry 5 came out in 2018, so most of its 2024–2026 reviewers bought it late or on sale, while most S.T.A.L.K.E.R. 2 reviewers bought it at launch. The lift depends on this choice; a second control game would test it (see section 8).
 - **Language ≠ country.** A segment is the review language, not a country. English serves only as a global test, and that is an assumption (see section 4).
 - **Metro reviews only in the 7 languages.** A Metro review in any other language counts as "has not reviewed Metro". I do not use reviews in russian on principle. This mostly affects the ukrainian segment (see section 3): its lift is likely underestimated, so its "No" is less certain than the confidence interval shows.
-- **Method details.** Criterion B uses only the difference itself, without a significance test, while criterion A needs one. Confidence intervals use the simple Wald formula, which is less accurate for small counts; such groups are marked Low data anyway. Both choices are fixed in the decision rule before the data, so I kept them. They did not affect the result: the only segment that passed criterion A (Spanish) is Low data, so criterion B decided nothing.
+- **Method details.** Criterion B uses only the difference itself, without a significance test, while criterion A needs one. This is fixed in the decision rule before the data, so I kept it. It did not affect the result: the only segment that passed criterion A (Spanish) is Low data, so criterion B decided nothing.
+- **Confidence intervals.** The first version used the simple Wald formula, which gives falsely narrow intervals for small groups. For example, 14 of 14 Italian reviews are positive, and Wald showed 5.7 to 10.2 pp. After a code review I switched to Wilson intervals (Newcombe for the difference of two shares): now it is −13.7 to 10.5 pp. The decision does not use the intervals, so no label changed; the lift interval (Katz log) is the same as before. The charts show 95% intervals, while criterion A uses the stricter Bonferroni threshold |z| ≥ 2.69 (about 99.3%). So a 95% interval that does not include 1 is not enough to pass criterion A.
 - **The data is a snapshot as of Oct 19, 2026.** Steam deletes and edits reviews, so a rerun may differ slightly from these numbers.
 
 ## 7. Extra findings (do not affect the decision)
@@ -68,8 +69,8 @@ The project decides only **where** to add budget, not **how much**. The amount a
 
 | Trailer | Positive (95% CI) |
 | --- | --- |
-| Official Reveal Trailer | 66.9% (65.2–68.6) |
-| Gameplay Trailer: Renegade | 66.2% (61.6–70.8) |
+| Official Reveal Trailer | 66.9% (65.1–68.6) |
+| Gameplay Trailer: Renegade | 66.2% (61.5–70.6) |
 | Gameplay Reveal: Hunter | 61.4% (58.7–64.0) |
 
 - **These shares are not reliable.** I labeled 140 comments by hand, and VADER agreed with me on only **48%** of them (67 of 140; 95% CI 40–56%), below my 70% target. It misreads gamer slang ("insane", "hell yeah"), story words ("kill") and emoji. So I cannot claim that the Hunter trailer was received worse.
@@ -90,7 +91,7 @@ English Metro Exodus reviews by players who also reviewed S.T.A.L.K.E.R. 2 in En
 | Bugs | 8.9% (124) | 26.2% (61) |
 | Performance | 1.9% (26) | 3.4% (8) |
 
-- **Atmosphere** is praised more often than criticized: 9.0% vs 3.4%. But the negative share rests on only **8 reviews** (95% CI 1.1–5.8%), and I did not compare with Metro-only players. So this is a hint, not proof that atmosphere works best for this audience. Ads built around atmosphere are worth testing first.
+- **Atmosphere** is praised more often than criticized: 9.0% vs 3.4%. But the negative share rests on only **8 reviews** (95% CI 1.7–6.6%), and I did not compare with Metro-only players. So this is a hint, not proof that atmosphere works best for this audience. Ads built around atmosphere are worth testing first.
 - **Story, gameplay and graphics** matter to players: they are mentioned often. But they appear about as often in negative reviews as in positive ones, so the data does not show them as a distinct strength.
 - **Bugs** are mentioned three times more often in negative reviews. This is not surprising: technical problems are a common reason for negative reviews. *My interpretation, not a finding from the data:* ad spending pays off better with a technically stable launch, because ads bring players and bugs turn them into negative reviews.
 - **Limitations:** a mention is not a rating ("no bugs" also counts as a bug mention); keyword search misses synonyms; this is Metro Exodus, not Metro 2039; there is no comparison group, so nothing here shows what is specific to S.T.A.L.K.E.R. 2 players.
@@ -103,7 +104,6 @@ These checks do not change the decision rule, which was fixed before the data. T
 
 - **A second control game.** Repeat the comparison with another AAA shooter that has many 2024–2026 reviews, and show both lifts.
 - **Topics with a comparison group.** Compare topic shares with Metro-only players to see what is specific to S.T.A.L.K.E.R. 2 players.
-- **Wilson confidence intervals** for small groups.
 - **A better sentiment model** for the trailer comments (see section 7).
 - **The publisher's own data:** sales and wishlists by country (see section 5).
 
