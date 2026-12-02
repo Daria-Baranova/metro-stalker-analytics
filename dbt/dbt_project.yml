@@ -38,6 +38,8 @@ models:
     marts:
       +schema: marts
       +materialized: table
+      +grants:
+        select: ["superset_reader"]
 
 seeds:
   metro_stalker:

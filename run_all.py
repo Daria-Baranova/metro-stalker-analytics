@@ -26,6 +26,7 @@ STEPS = [
     ("Steam prices and NBU rate", [sys.executable, "-m", "ingest.steam_appdetails"], ROOT),
     ("YouTube comments", [sys.executable, "-m", "ingest.youtube_comments"], ROOT),
     ("VADER: comment sentiment", [sys.executable, "-m", "analysis.vader"], ROOT),
+    ("Database: read-only user for Superset", [sys.executable, "superset/dashboard.py", "reader"], ROOT),
     ("dbt: source freshness", [DBT, "source", "freshness", "--target", "prod", *YOUTUBE_EXCLUDE], DBT_DIR),
     ("dbt: build prod", [DBT, "build", "--target", "prod", *YOUTUBE_EXCLUDE], DBT_DIR),
     ("Export decision_table.csv", [sys.executable, "-m", "analysis.export_decision_table"], ROOT),

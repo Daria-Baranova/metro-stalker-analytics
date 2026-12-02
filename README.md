@@ -70,7 +70,7 @@ flowchart LR
 
 - **dlt:** incremental Steam ingestion with retries, parallel chunks and schema contracts.
 - **dbt:** 19 models, 7 seeds, 1 snapshot (SCD2 prices), 64 data tests + 2 unit tests, a model contract on `mart_decision`, source freshness, an exposure for the dashboard.
-- **Superset:** the dashboard is stored as code in `superset/export/` and imported automatically by `run_all.py`.
+- **Superset:** the dashboard is stored as code in `superset/export/` and imported automatically by `run_all.py`. Superset connects as a read-only database user that sees only the `marts` schema.
 
 **Stack:** Python 3.12 · dlt 1.30 · PostgreSQL 16.15 · dbt-core 1.12.5 (dbt-postgres 1.11) · Apache Superset 6.1.0 · Docker Compose · vaderSentiment 3.3.2
 
@@ -104,6 +104,7 @@ Tested on Windows 11. The macOS and Linux commands are given but not tested.
    - `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`: any values;
    - `SUPERSET_SECRET_KEY`: a long random string;
    - `SUPERSET_ADMIN_PASSWORD`: make up a password; you will use it to log in to the dashboard;
+   - `SUPERSET_DB_PASSWORD`: a random string. It is the password of `superset_reader`, a separate database user that Superset uses. This user can only read the `marts` schema;
    - `HASH_SALT`: a random string. dbt uses it to hash Steam IDs: from the staging layer on, the models and the dashboard see only hashes. The raw `bronze` tables in your local database keep the original IDs;
    - `YOUTUBE_API_KEY`: optional, see [How to get a YouTube key](#how-to-get-a-youtube-key). Leave it empty to skip YouTube.
 3. Start the database and Superset. The first time, Docker downloads and builds the images:

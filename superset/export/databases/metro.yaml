@@ -1,5 +1,5 @@
 database_name: metro
-sqlalchemy_uri: postgresql+psycopg2://metro:XXXXXXXXXX@postgres:5432/metro
+sqlalchemy_uri: postgresql://superset_reader:XXXXXXXXXX@postgres:5432/metro
 cache_timeout: null
 expose_in_sqllab: true
 allow_run_async: false
