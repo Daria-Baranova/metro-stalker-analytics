@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import dlt
 from dlt.sources.helpers import requests
 
-from ingest.common import FREEZE_CONTRACT, postgres_destination
+from ingest.common import FREEZE_CONTRACT, PIPELINES_DIR, postgres_destination
 
 STEAM_URL = "https://store.steampowered.com/api/appdetails"
 NBU_URL = "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange"
@@ -102,5 +102,6 @@ if __name__ == "__main__":
         pipeline_name="steam_appdetails",
         destination=postgres_destination(),
         dataset_name="bronze",
+        pipelines_dir=PIPELINES_DIR,
     )
     print(pipeline.run([steam_appdetails(), nbu_rates()]))

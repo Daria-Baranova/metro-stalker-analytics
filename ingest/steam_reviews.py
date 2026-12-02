@@ -5,7 +5,7 @@ import time
 import dlt
 from dlt.sources.helpers import requests
 
-from ingest.common import FREEZE_CONTRACT, postgres_destination
+from ingest.common import FREEZE_CONTRACT, PIPELINES_DIR, postgres_destination
 
 API_URL = "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
 DAY = 86400
@@ -42,10 +42,14 @@ def fetch_reviews(appid, language, start, end):
         }
         response = requests.get(API_URL, params={"input_json": json.dumps(params)})
         data = response.json()["response"]
+        if "cursor" not in data:  # Steam повертає порожню відповідь замість помилки
+            raise RuntimeError(f"Steam returned an error for app {appid}, language {language}")
         reviews = data.get("reviews", [])
         if not reviews:
             break
         yield [to_row(review, appid) for review in reviews]
+        if data["cursor"] == cursor:  # той самий курсор — інакше цикл нескінченний
+            break
         cursor = data["cursor"]
 
 
@@ -96,6 +100,7 @@ if __name__ == "__main__":
         pipeline_name="steam_reviews",
         destination=postgres_destination(),
         dataset_name="bronze",
+        pipelines_dir=PIPELINES_DIR,
         progress="log",
     )
     started = time.perf_counter()

@@ -1,6 +1,7 @@
 # Секрети — ніколи в Git
 .env
 .dlt/secrets.toml
+.dlt/pipelines/
 
 # Python
 .venv/

@@ -1,10 +1,13 @@
 import os
+from pathlib import Path
 
 import dlt
 import psycopg2
 from dotenv import load_dotenv
 
 load_dotenv()
+
+PIPELINES_DIR = str(Path(__file__).resolve().parents[1] / ".dlt" / "pipelines")
 
 
 def postgres_credentials():

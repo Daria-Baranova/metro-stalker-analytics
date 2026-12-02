@@ -6,7 +6,7 @@ from pathlib import Path
 import dlt
 from dlt.sources.helpers import requests
 
-from ingest.common import FREEZE_CONTRACT, postgres_destination
+from ingest.common import FREEZE_CONTRACT, PIPELINES_DIR, postgres_destination
 
 API_URL = "https://www.googleapis.com/youtube/v3/commentThreads"
 VIDEOS_CSV = Path(__file__).resolve().parents[1] / "dbt" / "seeds" / "videos.csv"
@@ -69,7 +69,12 @@ def fetch_comments(video_id, api_key):
 )
 def youtube_comments(api_key):
     for video_id in read_video_ids():
-        yield from fetch_comments(video_id, api_key)
+        try:
+            yield from fetch_comments(video_id, api_key)
+        except requests.HTTPError as error:
+            if error.response.status_code not in (403, 404):
+                raise
+            print(f"WARNING: skipping video {video_id}: YouTube returned {error.response.status_code}")
 
 
 if __name__ == "__main__":
@@ -81,5 +86,6 @@ if __name__ == "__main__":
             pipeline_name="youtube_comments",
             destination=postgres_destination(),
             dataset_name="bronze",
+            pipelines_dir=PIPELINES_DIR,
         )
         print(pipeline.run(youtube_comments(api_key)))

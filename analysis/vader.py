@@ -2,7 +2,7 @@
 import dlt
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
-from ingest.common import FREEZE_CONTRACT, postgres_connection, postgres_destination
+from ingest.common import FREEZE_CONTRACT, PIPELINES_DIR, postgres_connection, postgres_destination
 
 QUERY = "select comment_id, text from bronze.youtube_comments"
 
@@ -39,5 +39,6 @@ if __name__ == "__main__":
         pipeline_name="comment_sentiment",
         destination=postgres_destination(),
         dataset_name="bronze",
+        pipelines_dir=PIPELINES_DIR,
     )
     print(pipeline.run(comment_sentiment()))

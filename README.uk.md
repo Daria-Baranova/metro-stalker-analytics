@@ -151,7 +151,7 @@ flowchart LR
    ```bash
    docker compose down -v
    ```
-2. Видаліть ці папки зі станом dlt у `.dlt\pipelines` у вашій папці користувача (наприклад, `C:\Users\<ви>\.dlt\pipelines`): `steam_reviews`, `steam_appdetails`, `youtube_comments`, `comment_sentiment`. Інакше dlt пам'ятає, які відгуки вже завантажив, і пропускає їх. Якщо у вас є інші проєкти dlt, не видаляйте всю папку.
+2. Видаліть папку `.dlt/pipelines` у папці проєкту. У ній стан dlt: без цього кроку dlt пам'ятає, які відгуки вже завантажив, і пропускає їх.
 3. Повторіть кроки 3 і 5.
 
 ### Як отримати ключ YouTube

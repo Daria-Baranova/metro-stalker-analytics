@@ -151,7 +151,7 @@ To rerun from an empty database:
    ```bash
    docker compose down -v
    ```
-2. Delete these dlt state folders in `.dlt\pipelines` in your user folder (for example, `C:\Users\<you>\.dlt\pipelines`): `steam_reviews`, `steam_appdetails`, `youtube_comments`, `comment_sentiment`. Otherwise dlt remembers which reviews it has already loaded and skips them. If you have other dlt projects, do not delete the whole folder.
+2. Delete the `.dlt/pipelines` folder in the project folder. It holds the dlt state: without this step, dlt remembers which reviews it has already loaded and skips them.
 3. Repeat steps 3 and 5.
 
 ### How to get a YouTube key
